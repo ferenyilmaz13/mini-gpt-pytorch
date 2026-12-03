@@ -35,22 +35,40 @@ model.eval()  # Modeli değerlendirme moduna alıyoruz (Dropout pasif)
 # temperature < 1 -> Model garantici davranır
 # temperature > 1 -> Model risk alır, yaratıcı kelimeler üretebilir
 # temperature > 2.5 -> Model saçmalayabilir, anlamlı kelimeler üretemeyebilir
-def generate_text(prompt: str, max_new_tokens: int = 150, temperature: float = 0.8):
+def generate_text(prompt: str, max_new_tokens: int = 150, temperature: float = 0.8) -> str:
+    """
+    Verilen başlangıç metnini (prompt) kullanarak modelden otoregresif olarak yeni metin üretir.
+    """
+    # Başlangıç metnini token ID'lerine dönüştür; boşsa başlangıç token'ı [0] ata
     context_tokens = encode(prompt)
     if not context_tokens:
         context_tokens = [0]
 
+    # Listeyi modelin beklediği (Batch_Size=1, Sequence_Length) boyutunda tensöre çevir
     idx = torch.tensor([context_tokens], dtype=torch.long, device=device)
 
+    # Tahmin (inference) aşamasında bellek tasarrufu ve hız için gradyan hesaplamasını kapat
     with torch.no_grad():
         for _ in range(max_new_tokens):
+            # Modelin maksimum bağlam penceresini (block_size) aşmamak için diziyi sondan kırp
             idx_cond = idx[:, -block_size:]
+
+            # Modelden ham tahmin puanlarını (logits) al; eğitimdeki loss değerini yoksay (_)
             logits, _ = model(idx_cond)
+
+            # Sadece son token'ın tahminlerini (:, -1, :) al ve rastgelelik ayarı için temperature'a böl
             logits = logits[:, -1, :] / temperature
+
+            # Ham puanları sözlük boyutunda (dim=-1) olasılık dağılımına (%0-100) dönüştür
             probs = torch.softmax(logits, dim=-1)
+
+            # Olasılık dağılımına göre ağırlıklı rastgele örnekleme ile 1 yeni token seç
             idx_next = torch.multinomial(probs, num_samples=1)
+
+            # Seçilen yeni token'ı mevcut dizinin sonuna (zaman ekseninde, dim=1) ekle
             idx = torch.cat((idx, idx_next), dim=1)
 
+    # Batch boyutunu kaldır (idx[0]), Python listesine çevir ve tekrar okunabilir metne dönüştür
     return decode(idx[0].tolist())
 
 # 4. Direkt Çıktı Üretimi
