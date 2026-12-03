@@ -3,7 +3,7 @@
 # Pytorchta boyutlar otomatik olarak ayarlanıyor, bizim yaptığımız kütüphanede kendimizin girmesi gerekiyordu.
 # x = torch.tensor([2.0]) -> Bir boyutlu, bir elemanlı bir matristir. Boyutu (1,) şeklindedir. Eleman sayısı birdir.
 # x = torch.tensor([[2.0]]) -> İki boyutlu, bir satır ve bir sütundan oluşan bir matristir. Boyutu (1,1) şeklindedir. Eleman sayısı birdir.
-# x torch.tensor([[1.0, 2.0, 3.0]]) -> İki boyutlu, bir satır ve üç sütundan oluşan bir matristir. Boyutu (1,3) şeklindedir. Eleman sayısı üçtür.
+# x = torch.tensor([[1.0, 2.0, 3.0]]) -> İki boyutlu, bir satır ve üç sütundan oluşan bir matristir. Boyutu (1,3) şeklindedir. Eleman sayısı üçtür.
 
 import torch
 # Girdi ve parametreleri tanımlıyoruz
